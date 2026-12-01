@@ -84,7 +84,7 @@ export const marqueeRight: [string, number][] = [['02', 299], ['05', 298], ['06'
 
 export const steps = [
   ['Odmah', 'Kupiš protokol', 'Popuniš kratku formu u 3 koraka i platiš karticom.'],
-  ['[Rok, npr. isti dan]', 'Dobiješ materijale', 'Plan ishrane, spisak za kupovinu, recepte i video lekcije.'],
+  ['Isti dan', 'Dobiješ materijale', 'Plan ishrane, spisak za kupovinu, recepte i video lekcije.'],
   ['Pre prvog dana', 'Nabaviš i pripremiš', 'Sa spiskom u ruci nabaviš namirnice i pripremiš se za početak.'],
   ['Dan 1-9', '9 dana protokola', 'Pratiš plan i lekcije i svakog dana znaš šta je na redu.'],
   ['Tokom i posle 9 dana', 'Rezultati', 'Beležiš kako se osećaš: da li se vraća energija i šta kaže stomak.'],
