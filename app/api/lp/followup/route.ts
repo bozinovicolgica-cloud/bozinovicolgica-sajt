@@ -61,7 +61,7 @@ export async function POST() {
         email: l.email,
         who: l.who,
         program: programName(l.experiment),
-        source: [l.utm_source, l.utm_campaign].filter(Boolean).join(" / ") || null,
+        source: [l.utm_source, l.utm_campaign].filter(Boolean).join(" / ") || l.form_location || null,
         isQa: l.is_qa,
         quiz: l.quiz_result ? { rating: l.quiz_rating ?? null, result: l.quiz_result, answers: l.quiz_answers ?? null } : null,
         // red prijave u „Protokol prijave“, da Olgica sa telefona upiše beleške (poziva još nema)

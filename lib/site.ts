@@ -7,6 +7,8 @@ import { img } from './images';
 export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 /** Poddomen sa protokolom ishrane (app/(protokol), vidi proxy.ts). */
 export const PROTOKOL_SITE = (process.env.NEXT_PUBLIC_PROTOKOL_URL || 'https://protokol.bozinovicolgica.rs').replace(/\/$/, '');
+/** Poddomen sa kvizom o jetri: jedna jedina stranica, app/(jetra)/kviz-jetra (vidi proxy.ts). */
+export const KVIZ_SITE = (process.env.NEXT_PUBLIC_KVIZ_URL || 'https://kviz.bozinovicolgica.rs').replace(/\/$/, '');
 export const SITE_NAME = 'Olgica Božinović';
 export const SITE_TAGLINE = 'Programi zdravlja, ishrana i suplementacija';
 

@@ -8,6 +8,7 @@ import Analytics from '@/components/Analytics';
 import CookieConsent from '@/components/CookieConsent';
 import DataFast from '@/components/DataFast';
 import { imgT } from '@/lib/images';
+import { LINKS } from '@/lib/legal';
 import { CUR_HEAD_SCRIPT } from '@/lib/currency';
 
 const OG = imgT('olgica-hero.webp', 'c_fill,g_face,w_1200,h_630,b_rgb:FBF8F3,f_jpg,q_85');
@@ -60,7 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Analytics />
         <DataFast />
-        <CookieConsent policyHref="/politika-kolacica" />
+        <CookieConsent policyHref={LINKS.cookies} />
       </body>
     </html>
   );

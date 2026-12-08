@@ -293,6 +293,12 @@ const CLIENT_QUIZ_RESULT: Record<string, string> = {
 export const LEAD_PROGRAM = { protokol: 'Protokol ishrane', program: '9 dana spašavanja jetre', kviz: '9 dana spašavanja jetre' } as const;
 /** Kolona „Forma“: sa koje forme je prijava stigla. */
 export const LEAD_FORM = { protokol: 'Protokol forma', program: 'Prijava (program)', kviz: 'Kviz' } as const;
+/**
+ * Kviz stoji na dva mesta, pa lp_leads.form_location kaže sa kog: prazno ili „kviz“ je modal na
+ * programskoj stranici, a „lp-kviz-jetra“ kartica na landingu /kviz-jetra. Oznaka ide u „Forma“
+ * i „Izvor“, da Olgica u Airtable-u vidi odakle je lead došao i kad reklama nije poslala UTM.
+ */
+const QUIZ_FORM: Record<string, string> = { 'lp-kviz-jetra': 'Kviz (landing)' };
 const LEAD_STAGE = { protokol: STAGES.protokol, program: STAGES.program, kviz: STAGES.quiz } as const;
 
 /** Šta rute šalju kad stigne prijava (lp/lead, program-lead, quiz-lead). */
@@ -328,6 +334,7 @@ type LpLead = {
   variant: string | null;
   is_qa: boolean;
   who: 'me' | 'kid' | null;
+  form_location?: string | null;
   name: string;
   phone: string | null;
   email: string | null;
@@ -391,7 +398,9 @@ async function writeFullLead(lead: LpLead, status: string, slot: string | null |
       utm_country: lead.utm_country,
     }).filter(([, v]) => v),
   ) as Record<string, string>;
-  const source = utm.utm_source ? [utm.utm_source, utm.utm_campaign].filter(Boolean).join(' / ') : kind;
+  // Bez UTM-a (link u biu, organska objava) izvor je sama stranica sa koje je prijava stigla.
+  const origin = (kind === 'kviz' && lead.form_location) || kind;
+  const source = utm.utm_source ? [utm.utm_source, utm.utm_campaign].filter(Boolean).join(' / ') : origin;
   const mode = quizDetails();
   const q = mode !== 'off' && lead.quiz_result ? { rating: lead.quiz_rating ?? undefined, result: lead.quiz_result, answers: lead.quiz_answers ?? {} } : null;
 
@@ -402,8 +411,8 @@ async function writeFullLead(lead: LpLead, status: string, slot: string | null |
         fill: {
           [F.client.name]: lead.name,
           [F.client.phone]: lead.phone,
-          // kod klijenta Izvor ostaje „kviz“ kao i do sada; reklama je u redu prijave
-          [F.client.source]: kind === 'kviz' ? 'kviz' : source,
+          // kod klijenta Izvor ostaje oznaka stranice (kviz ili landing); reklama je u redu prijave
+          [F.client.source]: kind === 'kviz' ? origin : source,
           [F.client.utm]: utmText(utm),
         },
         // poslednji kviz te osobe uvek prepisuje prethodni; skor = ista ocena 0-100 kao u „Protokol prijave“
@@ -430,7 +439,7 @@ async function writeFullLead(lead: LpLead, status: string, slot: string | null |
     [l.utm]: utmText(utm),
     [l.slot]: slot,
     [l.program]: LEAD_PROGRAM[kind],
-    [l.form]: LEAD_FORM[kind],
+    [l.form]: (kind === 'kviz' && lead.form_location ? QUIZ_FORM[lead.form_location] : null) ?? LEAD_FORM[kind],
     [l.rating]: q?.rating,
     [l.quizResult]: q ? resultShort(q.result) : undefined,
     [l.answers]: q && mode === 'full' ? answersText(q.answers) : undefined,

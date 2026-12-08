@@ -26,18 +26,21 @@ git push -u origin main
 - GitHub Actions (`.github/workflows/ci.yml`) na svaki push proverava tipove i radi build.
 - Vercel: New Project → Import repo → Framework se prepoznaje sam → unesi env promenljive → Deploy. Svaki push na `main` automatski ide u produkciju.
 
-## Dva sajta, jedan projekat
+## Tri sajta, jedan projekat
 
-Isti Vercel projekat služi dva poddomena; `proxy.ts` bira sajt po adresi:
+Isti Vercel projekat služi tri poddomena; `proxy.ts` bira sajt po adresi:
 
 | Adresa | Kod | Šta je |
 |---|---|---|
 | `program.bozinovicolgica.rs` | `app/(jetra)` | 9 dana spašavanja jetre (Stripe, kviz, blog) |
 | `protokol.bozinovicolgica.rs` | `app/(protokol)` + `components/protokol` + `lib/protokol` | Protokol ishrane, A/B test pozicije forme (bivši repo `olgica-lp-a-b`) |
+| `kviz.bozinovicolgica.rs` | `app/(jetra)/kviz-jetra` | Landing sa kvizom o jetri: jedina svrha je da posetilac uradi kviz i ostavi kontakt (ulaz u email marketing) |
 
 - Na `protokol.` poddomenu svaka adresa se interno prepisuje na `/protokol/...`; `/` dobija varijantu A ili B (cookie `lp_ab`, 50/50).
   Provera: `/?v=a`, `/?v=b`. Rezultati: `/ab-rezultati?key=AB_RESULTS_KEY`. Podešavanja testa: `lib/protokol/ab.ts`.
-- Lokalno: `http://localhost:3000` (jetra) i `http://protokol.localhost:3000` (protokol).
+- Na `kviz.` poddomenu postoji samo `/` (interno `/kviz-jetra`); svaka druga adresa se vraća na `/`, a `program.bozinovicolgica.rs/kviz-jetra` u produkciji vodi na kviz poddomen, da postoji samo jedna javna adresa.
+  Stranica deli layout sa programskim sajtom (fontovi, cookie baner, Meta Pixel) i isti kviz (`components/QuizFlow.tsx`), samo nije modal nego kartica ugrađena na dva mesta. Lead nosi oznaku izvora `lp-kviz-jetra`.
+- Lokalno: `http://localhost:3000` (jetra), `http://protokol.localhost:3000` (protokol) i `http://kviz.localhost:3000` (kviz).
 - Svaki sajt ima svoj root layout i CSS, pa se stilovi ne mešaju. Prelaz između njih je običan link.
 - Protokol prijave i događaji idu u isti Supabase (`lp_leads`, `lp_events`, view `lp_ab_results`), migracija `supabase/migrations/0003_protokol_lp.sql`.
 - Prijava sa programske stranice pamti i `meta_event_id` (isti `eventID` kao u Pixel događajima) i Pixel kolačiće `fbp`/`fbc`, migracija `supabase/migrations/0008_meta_event_dedup.sql`. Prazni su ako posetilac nije prihvatio kolačiće.

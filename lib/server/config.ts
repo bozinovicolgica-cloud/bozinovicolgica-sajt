@@ -102,3 +102,29 @@ export const metaCapiConfig = () => ({
   token: env('META_CAPI_TOKEN'),
   testCode: env('META_TEST_EVENT_CODE') || undefined,
 });
+
+/**
+ * Alat za email marketing: kontakt sa landinga „Kviz o jetri" se, uz prijavu, upisuje i tamo,
+ * jer ta stranica služi kao ulaz u Olgičin email marketing.
+ *
+ *   EMAIL_MARKETING=mailerlite  MailerLite (API ključ iz Integrations -> Developer API)
+ *   EMAIL_MARKETING=webhook     bilo koji drugi alat preko Make/Zapier webhooka
+ *   bez vrednosti               isključeno (prijava i dalje ide u Supabase, Airtable i Telegram)
+ *
+ * EMAIL_MARKETING_TAG je oznaka pod kojom se upisuju kontakti sa ove stranice; MailerLite ih
+ * dodaje u grupu EMAIL_MARKETING_GROUP (ID grupe iz adrese u MailerLite-u), a webhook dobija
+ * tag u telu zahteva. Naziv alata, grupu i tag potvrđuje klijentkinja pre puštanja.
+ */
+export const emailMarketingConfig = () => {
+  const provider = env('EMAIL_MARKETING').toLowerCase();
+  const apiKey = env('EMAIL_MARKETING_API_KEY');
+  const webhook = env('EMAIL_MARKETING_WEBHOOK_URL');
+  return {
+    provider: provider === 'mailerlite' || provider === 'webhook' ? provider : ('' as const),
+    apiKey,
+    webhook,
+    group: env('EMAIL_MARKETING_GROUP'),
+    tag: env('EMAIL_MARKETING_TAG') || 'kviz-jetra',
+    enabled: provider === 'mailerlite' ? !!apiKey : provider === 'webhook' ? !!webhook : false,
+  };
+};

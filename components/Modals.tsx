@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { sourceFor, type CtaMode } from '@/lib/cta';
 import { QUIZ_VISIBLE } from '@/lib/flags';
+import { captureUtm } from '@/lib/utm';
 import type { OrderContext } from './OrderModal';
 
 // Kviz i forme se učitavaju tek kad zatrebaju (manje JavaScript-a na prvom učitavanju)
@@ -58,13 +59,8 @@ export default function Modals({ mode = 'apply' }: { mode?: CtaMode }) {
     window.openApplyForm = (s = 'js') => openApply(s);
     window.openOrderForm = (s = 'js') => openOrder({ source: s });
 
-    // UTM parametri iz reklama se pamte do kraja posete (šalju se uz prijavu)
-    try {
-      const p = new URLSearchParams(location.search);
-      const keep: Record<string, string> = {};
-      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'country', 'utm_country', 'fbclid', 'gclid'].forEach((k) => { const v = p.get(k); if (v) keep[k] = v.slice(0, 200); });
-      if (Object.keys(keep).length) sessionStorage.setItem('ob_utm', JSON.stringify(keep));
-    } catch {}
+    // UTM parametri iz reklama se pamte do kraja posete (vidi lib/utm.ts)
+    captureUtm();
 
     // direktan link: /#kviz, /#prijava ili /#porudzbina (plaćanje)
     const cancelled = new URLSearchParams(location.search).get('placanje') === 'otkazano';

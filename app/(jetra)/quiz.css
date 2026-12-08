@@ -100,3 +100,13 @@
   .oq-cal{height:420px}
 }
 @media (prefers-reduced-motion: reduce){.oq-overlay,.oq-card,.oq-dot,.oq-bar span{transition:none !important}.oq-fade,.oq-spin{animation:none !important}}
+
+/* ---------- kviz kartica ugrađena u stranicu (landing /kviz-jetra) ----------
+   Isti koraci i isti stilovi kao u pop-upu, samo bez overlaya, bez animacije ulaska
+   i bez dugmeta za zatvaranje. Senka i okvir su iz dizajna kartice. */
+.oq-card--inline{position:static;width:100%;max-width:100%;max-height:none;overflow:hidden;border:1px solid #EAE0D2;border-radius:32px;box-shadow:0 48px 96px -32px rgba(31,43,32,0.30),0 8px 24px rgba(31,43,32,0.08);transform:none;transition:none}
+.oq-card--inline .oq-top{position:static}
+@media (max-width:560px){
+  .oq-card--inline{border-radius:28px;max-height:none}
+  .oq-card--inline .oq-top{border-radius:28px 28px 0 0}
+}

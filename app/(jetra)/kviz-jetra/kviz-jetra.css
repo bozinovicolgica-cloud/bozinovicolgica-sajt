@@ -1,0 +1,146 @@
+/* ==========================================================================
+   Landing „Kviz o jetri" (/kviz-jetra)
+   Vrednosti su 1:1 iz dizajna (01-dizajn/izvorni-fajlovi/Main.dc.html).
+   Jedan prelom: ispod 820px sve ide u jednu kolonu, sa mobilnim veličinama.
+   Sve klase su sa prefiksom lpk-, da se ne mešaju sa stilovima programske stranice.
+   ========================================================================== */
+
+.lpk { background: #FBF8F3; font-family: 'Nunito Sans', sans-serif; color: #24211D; }
+.lpk-wrap { width: 1200px; max-width: calc(100% - 40px); margin: 0 auto; }
+
+/* ---------- tipografija ---------- */
+.lpk-h1 { margin: 0; font-family: 'EB Garamond', serif; font-weight: 500; font-size: 56px; line-height: 64px; letter-spacing: -0.01em; color: #24211D; text-wrap: balance; }
+.lpk-h2 { margin: 0; font-family: 'EB Garamond', serif; font-weight: 500; font-size: 44px; line-height: 52px; color: #24211D; text-wrap: balance; }
+.lpk-h1 em, .lpk-h2 em { font-style: italic; color: #3A5139; }
+.lpk-h2--white { color: #FFFFFF; }
+.lpk-p { font-size: 20px; line-height: 32px; color: #4A453F; text-wrap: pretty; }
+.lpk-over { margin: 0; font-weight: 600; font-size: 13px; line-height: 16px; letter-spacing: 0.12em; text-transform: uppercase; color: #3A5139; }
+.lpk-over--soft { color: #5C534A; }
+.lpk-over--green { color: #C2D3BE; }
+
+/* ---------- dugmad ---------- */
+.lpk-btn { display: inline-flex; align-items: center; gap: 16px; height: 52px; padding: 0 10px 0 32px; border: 0; border-radius: 999px; background: #3A5139; color: #FFFFFF; font-family: 'Nunito Sans', sans-serif; font-weight: 600; font-size: 16px; line-height: 16px; letter-spacing: 0.02em; white-space: nowrap; text-decoration: none; transition: background 200ms ease, transform 120ms ease; }
+.lpk-btn:hover { background: #2E402E; color: #FFFFFF; }
+.lpk-btn:active { transform: scale(0.98); }
+.lpk-btn__ar { width: 32px; height: 32px; flex: none; border-radius: 999px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; }
+.lpk-btn__ar svg { transition: transform 240ms cubic-bezier(0.16,1,0.3,1); }
+.lpk-btn--white { background: #FFFFFF; color: #3A5139; }
+.lpk-btn--white:hover { background: #FBF8F3; color: #3A5139; }
+.lpk-btn--white .lpk-btn__ar { background: rgba(58,81,57,0.10); }
+.lpk-btn--white:hover .lpk-btn__ar svg { transform: translate(2px,-2px); }
+
+/* ---------- header (nije lepljiv, stoji preko heroja) ---------- */
+.lpk-hdr { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); width: 1200px; max-width: calc(100% - 40px); height: 56px; display: flex; align-items: center; justify-content: space-between; z-index: 3; }
+.lpk-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.lpk-logo { width: 80px; height: 40px; flex: none; background: #3A5139; -webkit-mask: url('/images/logo.svg') center / contain no-repeat; mask: url('/images/logo.svg') center / contain no-repeat; }
+.lpk-brand__txt { display: flex; flex-direction: column; gap: 2px; }
+.lpk-brand__name { font-family: 'EB Garamond', serif; font-weight: 600; font-size: 20px; line-height: 22px; color: #24211D; }
+.lpk-brand__role { font-weight: 600; font-size: 11px; line-height: 12px; letter-spacing: 0.14em; color: #4A453F; }
+.lpk-hdr__cta { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px 0 20px; border-radius: 999px; border: 1px solid #3A5139; background: rgba(251,248,243,0.6); color: #3A5139; font-weight: 600; font-size: 15px; line-height: 16px; letter-spacing: 0.02em; text-decoration: none; transition: background 200ms ease; }
+.lpk-hdr__cta:hover { background: #F1F5F0; color: #3A5139; }
+
+/* ---------- 01 hero ---------- */
+.lpk-hero { position: relative; overflow: hidden; background: #FBF8F3; padding: 160px 0 120px; }
+.lpk-blob { position: absolute; width: 560px; height: 560px; border-radius: 999px; filter: blur(110px); pointer-events: none; }
+.lpk-blob--a { left: -200px; top: -160px; background: #DFE8DC; opacity: 0.6; }
+.lpk-blob--b { right: -160px; top: 120px; background: #F3E6D6; opacity: 0.75; }
+.lpk-hero__inner { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 80px; }
+.lpk-hero__txt { flex: 1 1 500px; max-width: 580px; min-width: 0; }
+.lpk-hero__p { margin: 24px 0 0; max-width: 540px; }
+.lpk-hero__p + .lpk-hero__p { margin-top: 16px; }
+.lpk-hero__card { flex: 0 1 540px; min-width: 0; width: 100%; scroll-margin-top: 24px; }
+
+/* ---------- 02 šta dobijaš (zelena) ---------- */
+.lpk-sec { padding: 120px 0; }
+.lpk-sec--green { background: #3A5139; }
+.lpk-sec--warm { background: #F5EFE6; }
+.lpk-get__head { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.lpk-get__intro { margin: 24px auto 0; max-width: 640px; color: #DFE8DC; }
+.lpk-get__grid { margin-top: 64px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border-bottom: 1px solid rgba(255,255,255,0.15); }
+.lpk-get__col { padding: 32px; }
+.lpk-get__col + .lpk-get__col { border-left: 1px solid rgba(255,255,255,0.15); }
+.lpk-get__numBox { height: 136px; overflow: hidden; }
+.lpk-get__num { font-family: 'EB Garamond', serif; font-weight: 500; font-size: 160px; line-height: 160px; color: #466345; -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 82%); mask-image: linear-gradient(to bottom, #000 35%, transparent 82%); }
+.lpk-get__h3 { position: relative; margin: -56px 0 0; font-family: 'EB Garamond', serif; font-weight: 600; font-size: 32px; line-height: 40px; color: #FFFFFF; }
+.lpk-get__desc { margin: 16px 0 0; font-size: 18px; line-height: 28px; color: #DFE8DC; text-wrap: pretty; }
+.lpk-get__foot { margin-top: 64px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.lpk-get__note { margin: 0; max-width: 640px; font-family: 'EB Garamond', serif; font-weight: 600; font-style: italic; font-size: 24px; line-height: 32px; color: #FFFFFF; text-wrap: pretty; }
+.lpk-get__btn { margin-top: 32px; }
+
+/* ---------- 03 o meni ---------- */
+.lpk-about { display: flex; flex-wrap: wrap; align-items: center; gap: 80px; }
+.lpk-about__media { position: relative; flex: 0 1 480px; min-width: 0; width: 100%; height: 600px; border-radius: 32px; overflow: hidden; background: #DFE8DC; }
+.lpk-about__img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+.lpk-stats { position: absolute; left: 16px; right: 16px; bottom: 16px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); padding: 16px 12px 16px 20px; border-radius: 16px; background: rgba(251,248,243,0.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.lpk-stat { display: flex; flex-direction: column; gap: 4px; padding: 0 12px; border-left: 1px solid #D9CBB8; }
+.lpk-stat:first-child { padding: 0 12px 0 0; border-left: 0; }
+.lpk-stat:last-child { padding: 0 0 0 12px; }
+.lpk-stat__n { font-family: 'EB Garamond', serif; font-weight: 500; font-size: 40px; line-height: 40px; color: #3A5139; }
+.lpk-stat__l { font-size: 14px; line-height: 20px; color: #24211D; }
+.lpk-about__txt { flex: 1 1 520px; min-width: 0; }
+.lpk-about__h2 { margin-top: 16px; }
+.lpk-about__role { margin: 16px 0 0; }
+.lpk-about__p { margin: 24px 0 0; font-size: 18px; line-height: 28px; color: #4A453F; text-wrap: pretty; }
+.lpk-rule { margin-top: 32px; height: 1px; background: #EAE0D2; }
+.lpk-edu__h { margin-top: 32px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; line-height: 24px; color: #24211D; }
+.lpk-edu { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px 24px; }
+.lpk-edu__item { display: flex; gap: 14px; align-items: center; }
+.lpk-edu__ico { flex: none; width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; border: 1px solid #EAE0D2; display: flex; align-items: center; justify-content: center; color: #3A5139; }
+.lpk-edu__what { display: block; font-weight: 600; font-size: 16px; line-height: 24px; color: #24211D; }
+.lpk-edu__where { display: block; font-size: 15px; line-height: 22px; color: #4A453F; }
+.lpk-edu__one { font-size: 15px; line-height: 22px; color: #24211D; }
+
+/* ---------- 04 iskustva ---------- */
+.lpk-test { display: flex; flex-wrap: wrap; align-items: center; gap: 80px; }
+.lpk-test__txt { flex: 1 1 520px; min-width: 0; }
+.lpk-quotes { margin-top: 40px; display: flex; flex-direction: column; }
+.lpk-quote { margin: 0; padding: 24px 0; border-bottom: 1px solid #EAE0D2; font-family: 'EB Garamond', serif; font-weight: 500; font-size: 28px; line-height: 36px; color: #24211D; text-wrap: pretty; }
+.lpk-quote:first-child { padding-top: 0; }
+.lpk-quote:last-child { padding-bottom: 0; border-bottom: 0; }
+.lpk-test__note { margin: 32px 0 0; max-width: 560px; font-size: 14px; line-height: 20px; color: #5C534A; }
+.lpk-shots { flex: 0 1 520px; min-width: 0; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; align-items: start; }
+.lpk-shots__col { display: flex; flex-direction: column; gap: 20px; }
+.lpk-shot { padding: 8px; background: #FFFFFF; border: 1px solid #EAE0D2; border-radius: 20px; box-shadow: 0 16px 40px -20px rgba(31,43,32,0.25); }
+.lpk-shot img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.lpk-shots__late { margin-top: 64px; }
+
+/* ---------- 05 završni poziv (zelena) ---------- */
+.lpk-final { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 80px; }
+.lpk-final__txt { flex: 1 1 480px; max-width: 560px; min-width: 0; }
+.lpk-final__h2 { margin-top: 16px; }
+.lpk-final__p { margin: 24px 0 0; color: #DFE8DC; }
+.lpk-final__fine { margin: 16px 0 0; font-size: 15px; line-height: 22px; color: #C2D3BE; }
+.lpk-final__card { flex: 0 1 540px; min-width: 0; width: 100%; scroll-margin-top: 24px; }
+
+/* ---------- jedna kolona: telefon i uži tablet ---------- */
+@media (max-width: 819px) {
+  .lpk-h1 { font-size: 40px; line-height: 46px; }
+  .lpk-h2 { font-size: 32px; line-height: 38px; }
+  .lpk-p { font-size: 18px; line-height: 28px; }
+  .lpk-logo { width: 64px; height: 32px; }
+  .lpk-hdr__cta { display: none; }
+  .lpk-hero { padding: 112px 0 64px; }
+  .lpk-hero__inner { gap: 48px; }
+  .lpk-sec { padding: 64px 0; }
+  .lpk-get__grid { grid-template-columns: minmax(0,1fr); margin-top: 40px; }
+  .lpk-get__col { padding: 24px 0 32px; }
+  .lpk-get__col + .lpk-get__col { border-left: 0; border-top: 1px solid rgba(255,255,255,0.15); }
+  .lpk-get__numBox { height: 88px; }
+  .lpk-get__num { font-size: 104px; line-height: 104px; }
+  .lpk-get__h3 { margin-top: -36px; font-size: 28px; line-height: 34px; }
+  .lpk-get__foot { margin-top: 40px; }
+  .lpk-about { gap: 40px; }
+  .lpk-about__media { height: 440px; }
+  .lpk-stats { padding: 12px 8px 12px 14px; }
+  .lpk-stat__n { font-size: 30px; line-height: 32px; }
+  .lpk-stat__l { font-size: 12px; line-height: 16px; }
+  .lpk-edu { grid-template-columns: minmax(0,1fr); }
+  .lpk-test { gap: 40px; }
+  .lpk-quote { font-size: 24px; line-height: 32px; }
+  .lpk-shots, .lpk-shots__col { gap: 12px; }
+  .lpk-shots__late { margin-top: 32px; }
+  .lpk-final { gap: 48px; }
+}
+
+/* ---------- blago pojavljivanje sekcija (poštuje prefers-reduced-motion) ---------- */
+@media (prefers-reduced-motion: reduce) { .lpk [data-rv] { opacity: 1 !important; transform: none !important; } }

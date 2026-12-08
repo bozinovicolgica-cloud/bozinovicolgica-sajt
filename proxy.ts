@@ -12,13 +12,19 @@ import {
 import { CUR_COOKIE, currencyFor, isCurrency } from '@/lib/currency';
 import { CTRY_COOKIE } from '@/lib/phone';
 
-// Jedan projekat, dva sajta po poddomenu:
-//   program.bozinovicolgica.rs   -> app/(jetra)     9 dana spašavanja jetre
-//   protokol.bozinovicolgica.rs  -> app/(protokol)  protokol ishrane, A/B test forme
-// Na poddomenu "protokol." svaka adresa se interno prepisuje na /protokol/...
-// Lokalno: http://localhost:3000 (jetra) i http://protokol.localhost:3000 (protokol).
+// Jedan projekat, tri sajta po poddomenu:
+//   program.bozinovicolgica.rs   -> app/(jetra)             9 dana spašavanja jetre
+//   protokol.bozinovicolgica.rs  -> app/(protokol)          protokol ishrane, A/B test forme
+//   kviz.bozinovicolgica.rs      -> app/(jetra)/kviz-jetra  landing sa kvizom o jetri
+// Na poddomenu "protokol." svaka adresa se interno prepisuje na /protokol/...,
+// a na "kviz." postoji samo "/" i interno vodi na /kviz-jetra.
+// Lokalno: http://localhost:3000 (jetra), http://protokol.localhost:3000,
+// http://kviz.localhost:3000.
 
 const PROTOKOL_URL = process.env.NEXT_PUBLIC_PROTOKOL_URL || 'https://protokol.bozinovicolgica.rs';
+const KVIZ_URL = process.env.NEXT_PUBLIC_KVIZ_URL || 'https://kviz.bozinovicolgica.rs';
+/** Interna putanja landinga sa kvizom; javno se vidi samo kao kviz.bozinovicolgica.rs/. */
+const KVIZ_PATH = '/kviz-jetra';
 
 export function proxy(req: NextRequest) {
   return withGeo(req, route(req));
@@ -28,10 +34,24 @@ function route(req: NextRequest) {
   const url = req.nextUrl;
   const host = req.headers.get('host') ?? '';
 
+  // Kviz poddomen: jedna stranica, bez menija i bez drugih adresa. Sve osim "/"
+  // (stare adrese, slučajno zalepljeni linkovi) vraćamo na tu jednu stranicu.
+  if (host.startsWith('kviz.')) {
+    if (url.pathname !== '/') {
+      const to = url.clone();
+      to.pathname = '/';
+      return NextResponse.redirect(to, 308);
+    }
+    const to = url.clone();
+    to.pathname = KVIZ_PATH;
+    return withVisitor(req, NextResponse.rewrite(to));
+  }
+
   if (!host.startsWith('protokol.')) {
-    // /protokol/... je interna putanja poddomena; u produkciji vodi na pravu adresu.
-    if (process.env.NODE_ENV === 'production' && /^\/protokol(\/|$)/.test(url.pathname)) {
-      return NextResponse.redirect(new URL('/', PROTOKOL_URL), 308);
+    // /protokol/... i /kviz-jetra su interne putanje poddomena; u produkciji vode na pravu adresu.
+    if (process.env.NODE_ENV === 'production') {
+      if (/^\/protokol(\/|$)/.test(url.pathname)) return NextResponse.redirect(new URL('/', PROTOKOL_URL), 308);
+      if (url.pathname === KVIZ_PATH) return NextResponse.redirect(new URL('/', KVIZ_URL), 308);
     }
     return withVisitor(req, NextResponse.next());
   }

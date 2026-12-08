@@ -10,6 +10,7 @@ import { quizResultEmail } from '@/lib/server/emails';
 import { evaluate, readableAnswers } from '@/lib/quiz-data';
 import { clientIp, limited } from '@/lib/server/rate-limit';
 import { sendMetaLead } from '@/lib/server/meta-capi';
+import { addSubscriber } from '@/lib/server/email-marketing';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -25,6 +26,9 @@ const Body = z.object({
   result: z.enum(['likely', 'ok', 'doctor', 'pregnant']),
   tags: z.array(z.string().max(80)).max(20).optional().default([]),
   page: z.string().max(500).optional().default(''),
+  // Sa koje stranice je kviz rađen: 'kviz' (modal na programskoj stranici) ili 'lp-kviz-jetra' (landing).
+  // Ide u lp_leads.form_location i quiz_leads.source, pa se u Airtable-u i Telegramu vidi izvor leada.
+  source: z.string().trim().max(40).regex(/^[a-z0-9-]*$/).optional().default(''),
   // UTM sa ulaska na sajt (sessionStorage ob_utm), za slučaj da adresa kviza više nema UTM
   utm: z.record(z.string(), z.string().max(300)).optional().default({}),
   // id prolaza kroz kviz (quiz_sessions), da se zna da je ovaj prolaz ostavio kontakt
@@ -37,16 +41,17 @@ const Body = z.object({
 });
 
 /**
- * Upisuje kviz lead. Kolonu `phone` donosi migracija 0009, koja se pušta ručno u Supabase
- * SQL Editoru. Ako kod ode na produkciju pre nje, Supabase odbija ceo upis sa nepoznatom
- * kolonom i kviz lead se gubi, pa se u tom slučaju upisuje bez telefona.
- * Rezerva se sama gasi kad kolona postane dostupna.
+ * Upisuje kviz lead. Kolone `phone` (migracija 0009) i `source` (0013) se puštaju ručno u
+ * Supabase SQL Editoru. Ako kod ode na produkciju pre njih, Supabase odbija ceo upis sa
+ * nepoznatom kolonom i kviz lead se gubi, pa se u tom slučaju upisuje bez njih.
+ * Rezerva se sama gasi kad kolone postanu dostupne.
  */
 async function insertLead(db: NonNullable<ReturnType<typeof supabase>>, row: Record<string, unknown>) {
   const { error } = await db.from('quiz_leads').insert(row);
-  if (!error || !error.message?.includes('phone')) return error;
-  console.warn('quiz_leads još nema kolonu phone (migracija 0009); lead upisan bez nje:', error.message);
-  const { phone: _phone, ...bez } = row;
+  const missing = ['phone', 'source'].filter((c) => error?.message?.includes(c));
+  if (!error || !missing.length) return error;
+  console.warn(`quiz_leads još nema kolone ${missing.join(', ')} (migracije 0009 i 0013); lead upisan bez njih:`, error.message);
+  const bez = Object.fromEntries(Object.entries(row).filter(([k]) => !missing.includes(k)));
   return (await db.from('quiz_leads').insert(bez)).error;
 }
 
@@ -108,6 +113,7 @@ export async function POST(req: NextRequest) {
     answers: d.answers,
     answers_readable: d.readable,
     page: d.page || null,
+    source: d.source || 'kviz',
     user_agent: req.headers.get('user-agent')?.slice(0, 300) ?? null,
   };
 
@@ -131,7 +137,7 @@ export async function POST(req: NextRequest) {
         experiment: 'kviz-jetra',
         visitor_id: visitor && UUID.test(visitor) ? visitor : null,
         is_qa: isQa,
-        form_location: 'kviz',
+        form_location: d.source || 'kviz',
         who: 'me',
         symptoms: d.tags,
         name: row.name || d.email,
@@ -203,7 +209,20 @@ export async function POST(req: NextRequest) {
         ip,
         userAgent: row.user_agent,
         sourceUrl: row.page,
-        customData: { content_name: 'Kviz o jetri', lead_source: 'kviz' },
+        customData: { content_name: 'Kviz o jetri', lead_source: d.source || 'kviz' },
+      }),
+    );
+  }
+
+  // Landing „Kviz o jetri" je ulaz u email marketing: kontakt sa njega ide i u taj alat.
+  // Radi samo kad je EMAIL_MARKETING podešen (vidi lib/server/config.ts); greška ne obara prijavu.
+  if (hasContact) {
+    after(() =>
+      addSubscriber({
+        email: d.email,
+        name: d.name || null,
+        phone: row.phone,
+        tags: [d.source || 'kviz'],
       }),
     );
   }
